@@ -1,81 +1,86 @@
 # SourceSniff 🔍
 
-**SourceSniff** is a lightning-fast, locally hosted code search engine with a modern FastAPI backend and a sleek Dark Mode UI. It allows you to search through your project's source code instantly.
+> **A blazing-fast, locally hosted code search engine powered by an Inverted Index architecture.**
 
-By utilizing an advanced "Inverted Index" architecture, it finds exactly which file and line your search query appears in within milliseconds, rather than scanning the entire project on every search. Thanks to `watchdog` integration, it actively monitors your files for changes in real-time and incrementally updates its index in the background only for the files that were modified.
+SourceSniff is a lightweight, self-hosted code search engine designed to index and search local codebases in milliseconds. Built with **Python (FastAPI)** and a **Vanilla JS + Tailwind CSS** dark-mode interface, it keeps all indexing and searching completely local.
 
-![SourceSniff UI Preview]<img width="1919" height="905" alt="image" src="https://github.com/user-attachments/assets/4bdb9c47-e184-4963-9329-ecdd52ad0506" />
+![SourceSniff UI Preview](https://github.com/user-attachments/assets/4bdb9c47-e184-4963-9329-ecdd52ad0506)
 
+## Key Features
 
-## ✨ Features
+- **Inverted Index Search (`core/indexer.py`, `core/parser.py`)**: Scans directories, strips punctuation/operators, tokenizes lines into lowercase keywords, and maps words to `{path, lines, preview}` entries stored in `data/index.json`.
+- **FastAPI REST Backend (`backend/`)**: Asynchronous scanning via FastAPI `BackgroundTasks`, mtime-cached index lookups, and auto-generated Swagger (`/docs`) & ReDoc (`/redoc`) documentation.
+- **Incremental File Watcher (`core/watcher.py`)**: Standalone `watchdog`-based CLI watcher that detects file edits, creations, and deletions and updates `data/index.json` incrementally with debounced saves.
+- **Dark-Mode Web UI (`frontend/`)**: Glassmorphism single-page interface with 400ms debounced live search, matched file list, and **Highlight.js** syntax-highlighted code previews.
+- **Configurable Filtering (`config.json`)**: Customize `supported_extensions`, `max_file_size_kb`, and `ignore_list` (`.git`, `node_modules`, `__pycache__`, etc.).
 
-- 🚀 **Blazing Fast Search (Inverted Index):** Searches are executed in milliseconds using a cached inverted index instead of scanning through all files from scratch.
-- 🔄 **Live File Watching (Watchdog):** When you add, modify, or delete a file in your project, SourceSniff detects it and incrementally updates the index for that specific file without having to rescan the entire directory.
-- 🎨 **Modern Dark Mode UI:** A gorgeous, Glassmorphism-inspired UI designed with Tailwind CSS, featuring ambient background glow and smooth micro-animations.
-- ⚡ **Live Search (Debounce):** The search automatically triggers as you type with a 400ms debounce, giving you instant, real-time results without pressing Enter.
-- 🌈 **Syntax Highlighting:** The code preview panel automatically highlights the matched lines based on the file extension using Highlight.js, and highlights the search query with an amber accent.
-- 🛡️ **Smart Ignored Directories:** Improves performance by skipping directories defined in `config.json` (such as `.git`, `node_modules`, `__pycache__`).
+## Tech Stack
 
-## 🛠️ Tech Stack
+- **Backend**: Python 3.11+, FastAPI, Uvicorn, Pydantic, Watchdog
+- **Frontend**: HTML5, Vanilla JavaScript, Tailwind CSS, Highlight.js
+- **Storage**: Local JSON Inverted Index (`SourceSniff/data/index.json`)
 
-- **Backend:** Python 3.11+, FastAPI, Uvicorn
-- **Core Engine:** Python Standard Library (`pathlib`, `re`, `json`, `threading`), Watchdog
-- **Frontend:** HTML5, Vanilla JavaScript, Tailwind CSS, Highlight.js
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
 SourceSniff/
-├── backend/
-│   ├── main.py              # FastAPI entry point & static file serving
-│   ├── models/
-│   │   └── schemas.py       # Pydantic request/response data models
-│   └── routes/
-│       └── search.py        # /api/scan, /api/search, /api/status endpoints
-├── core/
-│   ├── indexer.py           # Inverted index generation, saving, and incremental updates
-│   ├── parser.py            # Source code cleaning and tokenization (Regex)
-│   └── watcher.py           # Watchdog daemon for live file system events
-├── frontend/
-│   ├── index.html           # SPA Main UI
-│   ├── css/
-│   │   └── style.css        # Custom Dark Mode & animation styles
-│   └── js/
-│       └── app.js           # API communication, UI logic, and search debounce
-├── data/                    # Directory for the generated index.json
-├── config.json              # Blacklist (ignore list) settings
-└── requirements.txt         # Dependencies
+├── README.md
+└── SourceSniff/
+    ├── config.json
+    ├── requirements.txt
+    ├── backend/
+    │   ├── main.py
+    │   ├── models/schemas.py
+    │   └── routes/search.py
+    ├── core/
+    │   ├── indexer.py
+    │   ├── parser.py
+    │   └── watcher.py
+    ├── data/
+    │   └── index.json
+    └── frontend/
+        ├── index.html
+        ├── css/style.css
+        └── js/app.js
 ```
 
-## 🚀 Installation & Setup
+## Getting Started
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/yourusername/sourcesniff.git
-   cd sourcesniff
-   ```
+### Prerequisites
 
-2. **Install Dependencies:**
-   Ensure you have Python installed, then run:
-   ```bash
-   pip install -r requirements.txt
-   ```
+- Python 3.11+
 
-3. **Start the Application:**
-   ```bash
-   python -m uvicorn backend.main:app --port 8000
-   ```
+### Installation & Run
 
-4. **Start Searching:**
-   Open your browser and navigate to **http://localhost:8000**.
+```bash
+git clone https://github.com/CoskunKaan1/SourceSniff.git
+cd SourceSniff/SourceSniff
 
-## ⚙️ Usage Instructions
+python -m venv venv
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
 
-1. Enter the absolute path of any project folder on your machine (e.g., `C:\Projects\my_app`) into the "Scan Project Directory" input field at the top left of the UI.
-2. Click the **Start Scan** button. The indexing process will run asynchronously in the background.
-3. Once completed, type the class, function, or variable you are looking for into the large search bar.
-4. View the matched files in the left panel, and click on any file to examine the syntax-highlighted code preview in the right panel!
+pip install -r requirements.txt
+python -m uvicorn backend.main:app --port 8000
+```
 
-## 🤝 Contributing
+Open your browser at `http://localhost:8000` (API documentation at `http://localhost:8000/docs`).
 
-Pull requests are always welcome. For major changes, please open an *Issue* first to discuss what you would like to change.
+### Optional: Live File Watcher
+
+To automatically keep the index in sync while editing code, run the standalone watcher in a second terminal from `SourceSniff/SourceSniff`:
+
+```bash
+python -m core.watcher /path/to/your/project
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/scan` | Start background indexing for a local directory path |
+| `GET` | `/api/search?q=<query>` | Search the inverted index (case-insensitive) |
+| `GET` | `/api/status` | Check indexing status, indexed path, and unique word count |
+| `GET` | `/api/health` | Service health check |
